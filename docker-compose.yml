@@ -15,8 +15,7 @@ services:
       - --default-time-zone=+00:00
       - --innodb-buffer-pool-size=1G
     ports:
-      # 3307 en local pour ne pas entrer en conflit avec un MySQL deja installe
-      - "3307:3306"
+      - "3306:3307"
     volumes:
       - mysql-data:/var/lib/mysql
       - ./init:/docker-entrypoint-initdb.d:ro
