@@ -28,6 +28,9 @@ HELP.md
 *.tar.gz
 *.rar
 
+### Données ###
+data/
+
 ### STS ###
 .apt_generated
 .classpath
@@ -72,6 +75,3 @@ build/
 
 ### VS Code ###
 .vscode/
-
-### Mac OS ###
-.DS_Store

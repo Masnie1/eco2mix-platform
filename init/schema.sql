@@ -85,3 +85,17 @@ CREATE TABLE IF NOT EXISTS ligne_rejetee (
     KEY idx_rejet_job (job_execution_id),
     KEY idx_rejet_motif (motif)
 ) ENGINE = InnoDB;
+
+-- ---------------------------------------------------------------------
+-- Lignes couple CODE_INSEE et libellé de la région
+-- Ces données servirons à faire le lien entre un code Insee et la
+-- pour l'affichage en front
+-- ---------------------------------------------------------------------
+
+INSERT IGNORE INTO region (code_insee, libelle) VALUES
+  ('11', 'Île-de-France'), ('24', 'Centre-Val de Loire'),
+  ('27', 'Bourgogne-Franche-Comté'), ('28', 'Normandie'),
+  ('32', 'Hauts-de-France'), ('44', 'Grand Est'),
+  ('52', 'Pays de la Loire'), ('53', 'Bretagne'),
+  ('75', 'Nouvelle-Aquitaine'), ('76', 'Occitanie'),
+  ('84', 'Auvergne-Rhône-Alpes'), ('93', 'Provence-Alpes-Côte d''Azur');
