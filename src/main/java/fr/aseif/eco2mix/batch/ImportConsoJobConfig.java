@@ -8,13 +8,18 @@ import org.springframework.batch.core.job.parameters.RunIdIncrementer;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.core.step.Step;
 import org.springframework.batch.core.step.builder.StepBuilder;
+import org.springframework.batch.infrastructure.item.database.JdbcBatchItemWriter;
+import org.springframework.batch.infrastructure.item.database.builder.JdbcBatchItemWriterBuilder;
 import org.springframework.batch.infrastructure.item.file.FlatFileItemReader;
 import org.springframework.batch.infrastructure.item.file.builder.FlatFileItemReaderBuilder;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.FileSystemResource;
+import org.springframework.jdbc.core.namedparam.SimplePropertySqlParameterSource;
 import org.springframework.transaction.PlatformTransactionManager;
+
+import javax.sql.DataSource;
 
 @Configuration
 public class ImportConsoJobConfig {
@@ -36,15 +41,14 @@ public class ImportConsoJobConfig {
     @Bean
     public Step etapeImport(JobRepository jobRepository,
                             PlatformTransactionManager transactionManager,
-                            FlatFileItemReader<RawLine> lecteurCsv) {
+                            FlatFileItemReader<RawLine> lecteurCsv,
+                            JdbcBatchItemWriter<ConsoRegionaleType> ecrivainConso) {
         return new StepBuilder("etapeImport", jobRepository)
-                .<RawLine, RawLine>chunk(1000) // Par étape de 1000 ligne
+                .<RawLine, ConsoRegionaleType>chunk(1000)
                 .transactionManager(transactionManager)
                 .reader(lecteurCsv)
-                .writer(chunk -> log.info("Chunk de {} lignes, de la ligne {} à {}",
-                        chunk.size(),
-                        chunk.getItems().getFirst().numeroLigne(),
-                        chunk.getItems().getLast().numeroLigne()))
+                .processor(new ConversionProcessor())
+                .writer(ecrivainConso)
                 .build();
     }
 
@@ -53,6 +57,34 @@ public class ImportConsoJobConfig {
         return new JobBuilder("importConso", jobRepository)
                 .incrementer(new RunIdIncrementer())
                 .start(etapeImport)
+                .build();
+    }
+
+    @Bean
+    public JdbcBatchItemWriter<ConsoRegionaleType> ecrivainConso(DataSource dataSource) {
+        return new JdbcBatchItemWriterBuilder<ConsoRegionaleType>()
+                .dataSource(dataSource)
+                .sql("""
+                    INSERT INTO conso_regionale
+                        (code_insee, horodatage_utc, nature, consommation, thermique, nucleaire,
+                         eolien, solaire, hydraulique, pompage, bioenergies, ech_physiques)
+                    VALUES
+                        (:codeInsee, :horodatageUtc, :nature, :consommation, :thermique, :nucleaire,
+                         :eolien, :solaire, :hydraulique, :pompage, :bioenergies, :echPhysiques)
+                    AS n
+                    ON DUPLICATE KEY UPDATE
+                        nature = n.nature,
+                        consommation = n.consommation,
+                        thermique = n.thermique,
+                        nucleaire = n.nucleaire,
+                        eolien = n.eolien,
+                        solaire = n.solaire,
+                        hydraulique = n.hydraulique,
+                        pompage = n.pompage,
+                        bioenergies = n.bioenergies,
+                        ech_physiques = n.ech_physiques
+                """)
+                .itemSqlParameterSourceProvider(SimplePropertySqlParameterSource::new)
                 .build();
     }
 }
