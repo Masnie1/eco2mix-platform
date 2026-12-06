@@ -6,6 +6,7 @@ import org.springframework.batch.infrastructure.item.file.transform.FieldSet;
 
 public class LigneBruteLineMapper implements LineMapper<RawLine> {
 
+    // caractère de délimitation des colonne
     private final DelimitedLineTokenizer tokenizer = new DelimitedLineTokenizer(";");
 
     @Override
@@ -14,6 +15,7 @@ public class LigneBruteLineMapper implements LineMapper<RawLine> {
         if (f.getFieldCount() < 15) {
             throw new IllegalArgumentException("Ligne incomplète : " + f.getFieldCount() + " colonnes");
         }
+        // Lecture Brute (sans type précis) de chaque ligne des CSV
         return new RawLine(
                 lineNumber,
                 line,
