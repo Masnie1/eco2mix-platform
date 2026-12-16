@@ -1,4 +1,4 @@
-package fr.aseif.eco2mix;
+package fr.eco2mix;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

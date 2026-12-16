@@ -1,4 +1,4 @@
-package fr.aseif.eco2mix.batch;
+package fr.eco2mix.batch;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

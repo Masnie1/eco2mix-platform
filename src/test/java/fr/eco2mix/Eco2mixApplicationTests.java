@@ -1,4 +1,4 @@
-package fr.aseif.eco2mix;
+package fr.eco2mix;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

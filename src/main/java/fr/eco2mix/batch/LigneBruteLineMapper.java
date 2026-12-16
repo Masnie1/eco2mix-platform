@@ -1,4 +1,4 @@
-package fr.aseif.eco2mix.batch;
+package fr.eco2mix.batch;
 
 import org.springframework.batch.infrastructure.item.file.LineMapper;
 import org.springframework.batch.infrastructure.item.file.transform.DelimitedLineTokenizer;

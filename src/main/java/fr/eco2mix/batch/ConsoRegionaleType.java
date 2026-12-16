@@ -1,4 +1,4 @@
-package fr.aseif.eco2mix.batch;
+package fr.eco2mix.batch;
 
 import java.time.LocalDateTime;
 
