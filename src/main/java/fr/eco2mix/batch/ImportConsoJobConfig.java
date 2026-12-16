@@ -85,6 +85,7 @@ public class ImportConsoJobConfig {
                         ech_physiques = n.ech_physiques
                 """)
                 .itemSqlParameterSourceProvider(SimplePropertySqlParameterSource::new)
+                .assertUpdates(false)
                 .build();
     }
 }
